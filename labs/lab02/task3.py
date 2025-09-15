@@ -5,6 +5,13 @@ from machine import Pin, PWM
 import time
 
 def turn_servo_deg(servo, input_degree):
+    """
+    Arguments:
+        servo:            -- PWM, servo object
+        input_degree:     -- int, degree between 0 and 180 for the non-continuous servo to rotate to.
+    Returns:
+        nothing
+    """
     pwm_0_deg = 550000
     pwm_180_deg = 2370000
     one_degree = (pwm_180_deg - pwm_0_deg) / 180
