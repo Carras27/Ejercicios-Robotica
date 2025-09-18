@@ -53,8 +53,8 @@ def main():
     lcd_columns = 16
     lcd_rows = 2
 
-    scl_pin = board.GP17
-    sda_pin = board.GP16
+    scl_pin = board.GP1
+    sda_pin = board.GP0
 
     i2c = busio.I2C(scl_pin, sda_pin)
     lcd = character_lcd.Character_LCD_RGB_I2C(i2c, lcd_columns, lcd_rows)
