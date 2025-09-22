@@ -24,9 +24,9 @@ def main():
         if not data_in:
             time.sleep_us(1)
         else:
-            line = data_in[0].readline()
-            if line.rstrip():
-                print(line)
+            line = data_in[0].readline().strip()
+            if line:
+                print(f"You typed: {line}")
 
 
 if __name__ == "__main__":
