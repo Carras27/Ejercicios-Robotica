@@ -23,6 +23,7 @@ def init():
                   sda=machine.Pin(4))
     m_sense = IMU(i2c)
     m_sense.barometer_init(IMU.BAROMETER_FREQ_1HZ)
+    m_sense.
     
     time.sleep(1)
 
