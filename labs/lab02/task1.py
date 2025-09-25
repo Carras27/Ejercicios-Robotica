@@ -36,7 +36,6 @@ def main():
             i = i - 1
             if i == 0:
                 up = True
-        pass
 
 
 if __name__ == "__main__":
