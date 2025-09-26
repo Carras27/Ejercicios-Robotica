@@ -25,8 +25,12 @@ def main():
     servo = PWM(Pin(22))
     servo.freq(50)
 
-    turn_servo_deg(servo, 90)
-
+    while True:
+        turn_servo_deg(servo, 0)
+        time.sleep(1)
+        turn_servo_deg(servo, 180)
+        time.sleep(2)
+    
 
 if __name__ == "__main__":
     # Run the main function

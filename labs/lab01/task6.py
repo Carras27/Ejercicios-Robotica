@@ -3,16 +3,16 @@
 from machine import Pin
 import time
 
-echo_pin = 0 # < --- YOU HAVE TO ENTER THE GP<x> PIN, YOU HAVE CONNECTED ECHO TO
+echo_pin = 1 # < --- YOU HAVE TO ENTER THE GP<x> PIN, YOU HAVE CONNECTED ECHO TO
 trig_pin = 0 # < --- YOU HAVE TO ENTER THE GP<x> PIN, YOU HAVE CONNECTED TRIGGER TO
 
-delay = 1234 # < --- YOU HAVE TO FIND THE MINIMAL VALUE FROM THE TIMING DIAGRAM
+delay = 10 # < --- YOU HAVE TO FIND THE MINIMAL VALUE FROM THE TIMING DIAGRAM
 
 """
 Set the following pins to correct modes!
 """
-#trigger = Pin(trig_pin, Pin.)
-#echo = Pin(echo_pin, Pin.)
+trigger = Pin(trig_pin, Pin.OUT)
+echo = Pin(echo_pin, Pin.IN)
 
 
 def get_ultrasonic_reading(timeout=100, default_value=None):
@@ -54,7 +54,10 @@ def get_distance_in_mm(duration):
     """
     YOU HAVE TO CALCULATE THE distance_mm BASED ON THE duration. The duration is given in microseconds.
     """
-    distance_from_object_in_mm = "you have to calculate this value!"
+      
+    ratio = 0.343 #Speed of sound. 343 m/s - 0.343 mm/µs
+    
+    distance_from_object_in_mm = duration/2 * ratio
 
     return distance_from_object_in_mm
 
