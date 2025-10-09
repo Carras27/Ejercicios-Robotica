@@ -3,6 +3,10 @@
 from machine import Pin, PWM
 import time
 
+
+pump = Pin(27, Pin.OUT)
+valve = Pin(26, Pin.OUT)
+
 def turn_servo_deg(servo, input_degree):
     """
     Arguments:
@@ -21,10 +25,37 @@ def turn_servo_deg(servo, input_degree):
 
 
 def main():
-    servo_front = PWM(Pin(20))
+    servo_front = PWM(Pin(21))
+    servo_back = PWM(Pin(20))
     servo_front.freq(50)
-    turn_servo_deg(servo_front, 90)
+    servo_back.freq(50)   
+    brake = 180 # degree value to engage the brake of the servos
+    notBrake = 0 # degree value to disengage the brake of the servos
+    
+    turn_servo_deg(servo_front, notBrake)
+    turn_servo_deg(servo_back, brake)
+    time.sleep(1) # wait to the servos to settle
+    
+    while True:
+        valve.high()
+        pump.high()
+        time.sleep(2.5) # wait to the air to fill the cylinder
+        pump.low()
+        
+        turn_servo_deg(servo_front, brake)
+        turn_servo_deg(servo_back, notBrake)
+        time.sleep(0.5) # wait to the servos to settle
 
-
+        pump.high()
+        valve.high()
+        time.sleep(2.5) # wait for the air to fill the cylinder
+        pump.low()
+        
+        turn_servo_deg(servo_front, notBrake)
+        turn_servo_deg(servo_back, brake)
+        time.sleep(0.5) # wait for the servos to settle
+        
+        
 if __name__ == "__main__":
     main()
+2

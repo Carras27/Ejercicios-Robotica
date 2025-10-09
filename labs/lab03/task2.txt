@@ -1,0 +1,22 @@
+Starting position:
+Pneumatic cylinder - retracted
+Servo1 - brakes off.
+Servo2 - brakes on.
+
+Loop:
+Pump.On
+ValvePosition.Extract
+Pump.Off
+WAIT
+
+Servo1.BrakesOn
+Servo2.BrakesOff
+WAIT(servos do not brake instantly)
+Pump.On
+ValvePosition.Retract
+Pump.Off
+
+WAIT
+Servo1.BrakesOff
+Servo2.BrakesOn
+WAIT(servos do not brake instantly)
