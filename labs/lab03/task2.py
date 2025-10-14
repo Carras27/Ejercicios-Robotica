@@ -32,30 +32,29 @@ def main():
     brake = 180 # degree value to engage the brake of the servos
     notBrake = 0 # degree value to disengage the brake of the servos
     
-    turn_servo_deg(servo_front, notBrake)
-    turn_servo_deg(servo_back, brake)
+    turn_servo_deg(servo_front, brake)
+    turn_servo_deg(servo_back, notBrake)
     time.sleep(1) # wait to the servos to settle
     
     while True:
         valve.high()
         pump.high()
-        time.sleep(2.5) # wait to the air to fill the cylinder
+        time.sleep(1) # wait to the air to fill the cylinder
         pump.low()
         
         turn_servo_deg(servo_front, brake)
         turn_servo_deg(servo_back, notBrake)
-        time.sleep(0.5) # wait to the servos to settle
+        time.sleep(1) # wait to the servos to settle
 
+        valve.low()
         pump.high()
-        valve.high()
-        time.sleep(2.5) # wait for the air to fill the cylinder
+        time.sleep(1.2) # wait for the air to fill the cylinder
         pump.low()
         
         turn_servo_deg(servo_front, notBrake)
         turn_servo_deg(servo_back, brake)
-        time.sleep(0.5) # wait for the servos to settle
+        time.sleep(1) # wait for the servos to settle
         
         
 if __name__ == "__main__":
     main()
-2
