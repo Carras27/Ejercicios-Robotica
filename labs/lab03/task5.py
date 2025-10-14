@@ -6,7 +6,7 @@ import sys
 import select
 
 
-def rotate_servo_cont(servo, speed):  # You can copy this function from the previous task
+def rotate_servo_cont(servo, speed):
     """
     Arguments:
         servo:            -- PWM, servo object
@@ -14,7 +14,16 @@ def rotate_servo_cont(servo, speed):  # You can copy this function from the prev
     Returns:
         nothing
     """
-    pass # Remove this line when implementing
+    
+    if speed < -10 or speed > 10:
+        print("Speed out of range (-10..10) - Insert a correct value")
+        return
+        
+    pwm_zero= 1500000
+    pwm_input = int(pwm_zero + (speed/10*100000))
+
+    servo.duty_ns(pwm_input)
+    time.sleep(0.05)
 
 
 def calculate_rpm(als_value, low_thresh, high_thresh):
@@ -29,7 +38,7 @@ def calculate_rpm(als_value, low_thresh, high_thresh):
     """
     pass # Remove this line when implementing
 
-
+last_print = 0
 def print_als_reading(als_value):
     """
     Arguments:
@@ -38,28 +47,34 @@ def print_als_reading(als_value):
     Returns:
         nothing
     """
-    pass # Remove this line when implementing
+    global last_print
+    current_time = time.ticks_ms() #Get current time
+    if (time.ticks_diff(current_time, last_print) > 50): #If 50ms (or more) passed since the last print, it will print again
+        print(als_value)
+        last_print = current_time #Update last print time
+        
 
 
 def main():
-    servo = ... # Initialise servo connection here
-    #servo.freq(50) # Uncomment this
+    servo = PWM(Pin(22))
+    servo.freq(50)
     
-    als = ... # Initialise ALS connection here
-    low_thresh = ... # Choose a suitable value
-    high_thresh = ... # Choose a suitable value
+    als = ADC(Pin(26, Pin.IN)) # Initialise ALS connection here
+    low_thresh = 6000 # Choose a suitable value
+    high_thresh = 10000 # Choose a suitable value
 
     while True:
         data_in = select.select([sys.stdin], [], [], 0)[0]
         if not data_in:
-            als_value = ... # You can use the implementation from task 3 to read data from the ALS
-            #print_als_reading(als_value) # Comment this out to only see RPM printed
-            calculate_rpm(als_value, low_thresh, high_thresh)
+            als_value = als.read_u16() # raw analog value 0-65535
+            print_als_reading(als_value) # Comment this out to only see RPM printed
+            #calculate_rpm(als_value, low_thresh, high_thresh)
         else:
             line = data_in[0].readline().strip()
             if line:
                 print(f"You typed: {line}")
-
+                speed = int(line)
+                rotate_servo_cont(servo, speed)
 
 if __name__ == "__main__":
     main()
