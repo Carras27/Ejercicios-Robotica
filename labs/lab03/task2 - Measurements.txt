@@ -1,0 +1,14 @@
+Measurements
+
+Complete cycle:
+17cm forward -> 1.5 cm recoil = 15.5 cm forward
+Time:  about 4.30 s 
+
+15.5 cm/ 4.3 s
+3.6 cm/s OR 0.036 m/s
+
+1m = 27,78 s          10m = 277,78 s
+
+1 min = 2,16 m
+
+
