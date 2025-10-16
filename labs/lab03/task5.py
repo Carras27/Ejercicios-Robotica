@@ -6,6 +6,9 @@ import sys
 import select
 
 
+THRESHOLD_1 = 5000
+THRESHOLD_2 = 9000
+
 def rotate_servo_cont(servo, speed):
     """
     Arguments:
