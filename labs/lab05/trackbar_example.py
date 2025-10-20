@@ -25,7 +25,7 @@ def main():
     # setting to manual mode of the video capture device
     camera.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
 
-    # Create a named window and name it
+    # Create a named window so we have somewhere to put the trackbar
     WIN_NAME = "Output"
     cv2.namedWindow(WIN_NAME)
 

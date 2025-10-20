@@ -9,7 +9,8 @@ import os
 def init_camera():
     """
     This function initializes the camera by opening it and disabling automatic
-    parameter changes for exposure and white balance
+    parameter changes for exposure and white balance.
+    Also, it sets the desired values for exposure and white balance.
     """
     pass
 
@@ -18,7 +19,7 @@ def init_camera():
 def get_values_from_file(file_path):
     """
     This function reads the trackbar valus from the text file if it exists,
-    otherwise uses some default values. Then returns the values.
+    otherwise uses some default values. Finally it returns the values.
     """
     return
 

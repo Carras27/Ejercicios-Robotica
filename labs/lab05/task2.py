@@ -8,11 +8,12 @@ trackbar_value = 50
 
 
 def main():
-    # Working with image files stored in the same folder as .py file
-    file = f"{os.path.dirname(__file__)}/noisy_ellipse.png"
+    # Working with image files stored in the same folder as the .py file
+    script_path = os.path.dirname(__file__)
+    file_path = os.path.join(script_path, "noisy_ellipse.png")
 
     # Load the image from the given location
-    img_orig = cv2.imread(file)
+    img_orig = cv2.imread(file_path)
 
     # Convert the image to grayscale
     img_grey = cv2.cvtColor(img_orig, cv2.COLOR_BGR2GRAY)
