@@ -25,7 +25,8 @@ def rotate_servo_cont(servo, speed):
     servo.duty_ns(pwm_input)
     time.sleep(0.05)
 
-
+shade = False
+last_time = 0
 def calculate_rpm(als_value, low_thresh, high_thresh):
     """
     Arguments:
@@ -36,7 +37,19 @@ def calculate_rpm(als_value, low_thresh, high_thresh):
     Returns:
         nothing
     """
-    pass # Remove this line when implementing
+    servo_rpm = 0
+    global shade, last_time
+    if (not shade and als_value < low_thresh):
+        shade = True
+        current_time = time.ticks_ms()
+        cycle = time.ticks_diff(current_time, last_time)
+        last_time = current_time
+        servo_rpm = 60000 / cycle
+        print("Servo speed: " , servo_rpm)
+    elif (shade and als_value > high_thresh):
+        shade = False
+
+
 
 last_print = 0
 def print_als_reading(als_value):
@@ -60,15 +73,15 @@ def main():
     servo.freq(50)
     
     als = ADC(Pin(26, Pin.IN)) # Initialise ALS connection here
-    low_thresh = 6000 # Choose a suitable value
-    high_thresh = 10000 # Choose a suitable value
+    low_thresh = 5000 # Choose a suitable value
+    high_thresh = 6000 # Choose a suitable value
 
     while True:
         data_in = select.select([sys.stdin], [], [], 0)[0]
         if not data_in:
             als_value = als.read_u16() # raw analog value 0-65535
-            print_als_reading(als_value) # Comment this out to only see RPM printed
-            #calculate_rpm(als_value, low_thresh, high_thresh)
+            #print_als_reading(als_value) # Comment this out to only see RPM printed
+            calculate_rpm(als_value, low_thresh, high_thresh)
         else:
             line = data_in[0].readline().strip()
             if line:
