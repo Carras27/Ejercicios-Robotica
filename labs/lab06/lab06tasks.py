@@ -18,28 +18,26 @@ def init_camera():
     camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
 
-# TASK 1
 def get_line_location(frame):
 
     pass
 
 
-# TASK 2
 def bang_bang(linelocation):
 
     pass
 
-# TASK 3
+
 def bang_bang_hysteresis(linelocation):
 
     pass
 
-# TASK 4
+
 def proportional_controller(linelocation):
 
     pass
 
-# TASK 5
+
 def pid_controller(linelocation):
 
     pass
