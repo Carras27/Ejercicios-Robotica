@@ -16,12 +16,8 @@ def nothing(x):
     pass
 
 def main():
-    lB = 0
-    lG = 0
-    lR = 0
-    hB = 255
-    hG = 255
-    hR = 255
+    global lB, lG, lR, hB, hG, hR
+    
     # Open the camera
     camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
     
@@ -36,17 +32,22 @@ def main():
     cv2.createTrackbar("R low", "Thresholded", lR, hR, nothing)
     cv2.createTrackbar("R high", "Thresholded", hR, hR, nothing)
     
-    last_time = time.time()
+    last_time = time.time_ns()
     while True:
         # Read the image from the camera
         _, frame = camera.read()
 
         # You will need this later
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        #frame = cv2.cvtColor(frame, cv2.COLOR_)
         
-        # Display the images
-        cv2.imshow("Original", frame)
+        # Calculate and show the frame rate
+        current_time = time.time_ns()
+        difference = current_time - last_time
+        fps = 1 / (difference / 1_000_000_000)
+        cv2.putText(frame, "fps: %0.2f"%fps, (5, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,0), 2)
+        last_time = time.time_ns()        
         
+        #Get values from trackbars
         lB = cv2.getTrackbarPos("B low", "Thresholded")
         hB = cv2.getTrackbarPos("B high", "Thresholded")
         lG = cv2.getTrackbarPos("G low", "Thresholded")
@@ -57,8 +58,17 @@ def main():
         lower_limits = np.array([lB, lG, lR])
         upper_limits = np.array([hB, hG, hR])
         thresholded = cv2.inRange(frame, lower_limits, upper_limits)
-        cv2.imshow("Thresholded", thresholded)
+        
+        aY, aX = np.nonzero(thresholded)
+        if (len(aY)!=0):
+            centerX = np.median(aX)
+            centerY = np.median(aY) 
+        cv2.drawMarker(frame, (int(centerX), int(centerY)), (0,0,0), markerType=1, thickness=5)
 
+        # Display the images
+        cv2.imshow("Original", frame)
+        cv2.imshow("Thresholded", thresholded)
+  
         # Quit the program when "q" is pressed
         if (cv2.waitKey(1) & 0xFF) == ord("q"):
             break
