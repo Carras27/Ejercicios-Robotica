@@ -74,7 +74,7 @@ def write_values_to_file(file_path):
 
 def main():
     script_path = os.path.dirname(__file__)
-    file_path = os.path.join(script_path, "lab05/trackbar_defaults.txt")
+    file_path = os.path.join(script_path, "lab06/trackbar_defaults.txt")
     
     # Check if file exists
     if os.path.isfile(file_path):

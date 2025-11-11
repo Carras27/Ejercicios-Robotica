@@ -3,11 +3,14 @@
 import cv2
 import easygopigo3 as go
 import numpy as np
+import os
+import time
 
 gospeed = 200
 camera = None
 my_robot = go.EasyGoPiGo3()
 
+values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
 
 def init_camera():
     global camera
@@ -17,14 +20,57 @@ def init_camera():
     camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
+    # Read a single frame from the camera before changing any camera settings, otherwise they will reset
+    camera.read()
+    
+    # Disable automatic exposure and WB changes
+    camera.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
+    camera.set(cv2.CAP_PROP_AUTO_WB, 0)
+    
+    # Set exposure and WB values
+    camera.set(cv2.CAP_PROP_EXPOSURE, values[0])
+    camera.set(cv2.CAP_PROP_WB_TEMPERATURE, values[1])
+
+def get_values_from_file(file_path):
+    """
+    This function reads the trackbar valus from the text file if it exists,
+    otherwise uses some default values. Finally it returns the values.
+    """
+    global values
+    
+    # Open file in read mode
+    with open(file_path, "r") as f:
+        # Read file lines
+        for i, line in enumerate(f):
+            line = line.strip()
+            if line:
+                values[i] = int(line.split(":")[1])
+    f.close()
+    return values
 
 def get_line_location(frame):
 
-    pass
+    roi = frame[720-100:720, :]
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    
+    lower_limits = np.array([values[2], values[4], values[6]])
+    upper_limits = np.array([values[3], values[5], values[7]])
+    thresholded = cv2.inRange(hsv, lower_limits, upper_limits)
+    cv2.imshow("Original", roi)
+    
+    y, x = np.nonzero(thresholded)
+    if (len(x)!=0):
+        line = np.mean(x)
+    else:
+        line = 640
+    
+    return line 
 
 
 def bang_bang(linelocation):
-
+    width = 1280
+    center = width/2
+    
     pass
 
 
@@ -43,15 +89,26 @@ def pid_controller(linelocation):
     pass
 
 def main():
+    script_path = os.path.dirname(__file__)
+    file_path = os.path.join(script_path, "trackbar_defaults.txt")
     my_robot.set_speed(gospeed)
-
+    get_values_from_file(file_path)
+    
     try:
+        last_time = time.time_ns()
         while True:
-            ret, frame = camera.read()
-            cv2.imshow("Original", frame)
-            # linelocation = get_line_location(frame)
-
-            # bang_bang(linelocation)
+            ret, frame = camera.read()            
+            # Calculate and show the frame rate
+            current_time = time.time_ns()
+            difference = current_time - last_time
+            fps = 1 / (difference / 1_000_000_000)
+            cv2.putText(frame, "fps: %0.2f"%fps, (5, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255), 2)
+            last_time = time.time_ns()
+           # cv2.imshow("Original", frame)
+        
+            linelocation = get_line_location(frame)
+            print("line:", linelocation)
+            #bang_bang(linelocation)
             # bang_bang_hysteresis(linelocation)
             # proportional_controller(linelocation)
             # pid_controller(linelocation)
