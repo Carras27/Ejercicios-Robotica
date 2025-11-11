@@ -4,7 +4,11 @@ import cv2
 import numpy as np
 import os
 
-values = [8]
+values = [500, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
+
+def nothing(x):
+    pass
+
 # NB! This function will be re-used in the future labs
 def init_camera():
     """
@@ -39,16 +43,12 @@ def get_values_from_file(file_path):
     global values
     
     # Open file in read mode
-    f = open(file_path, "r")
-    
-    # Read file lines
-    line = f.readline().strip()
-    i = 0
-    while line != "":
-        values[i] = int(line.split(":")[1])
-        line=f.readline().strip()
-        i += 1
-    
+    with open(file_path, "r") as f:
+        # Read file lines
+        for i, line in enumerate(f):
+            line = line.strip()
+            if line:
+                values[i] = int(line.split(":")[1])
     f.close()
     return values
 
@@ -77,19 +77,62 @@ def main():
     file_path = os.path.join(script_path, "lab05/trackbar_defaults.txt")
     
     # Check if file exists
-    if not os.path.isfile(file_path):
-        global values
-        values[0] = 500; values[1] = 1000; values[2] = 0; values[3] = 179;
-        values[4] = 0; values[5] = 255; values[6] = 0; values[7] = 255
-        open(file_path, "x") # Creates the file
+    if os.path.isfile(file_path):
+        get_values_from_file(file_path) 
     else:
-        values = get_values_from_file(file_path)
-        
+        open(file_path, "x") # Creates the file
+        write_values_to_file(file_path)
+
     camera = init_camera()
+    
+    cv2.namedWindow("Trackbars", cv2.WINDOW_NORMAL)
+    # Camera parameters
+    cv2.createTrackbar("Exposure", "Trackbars", values[0], 500, nothing)
+    cv2.createTrackbar("WB", "Trackbars", values[1], 6500, nothing)
+    # HSV thresholds
+    cv2.createTrackbar("lH", "Trackbars", values[2], 179, nothing)
+    cv2.createTrackbar("hH", "Trackbars", values[3], 179, nothing)
+    cv2.createTrackbar("lS", "Trackbars", values[4], 255, nothing)
+    cv2.createTrackbar("hS", "Trackbars", values[5], 255, nothing)
+    cv2.createTrackbar("lV", "Trackbars", values[6], 255, nothing)
+    cv2.createTrackbar("hV", "Trackbars", values[7], 255, nothing)
+      
+    exposure = values[0]
+    wb = values[1]
     # Do things
+    while True:
+        _, frame = camera.read()
+        values[0] = cv2.getTrackbarPos("Exposure", "Trackbars")
+        values[1] = cv2.getTrackbarPos("WB", "Trackbars")
+        values[2] = cv2.getTrackbarPos("lH", "Trackbars")
+        values[3] = cv2.getTrackbarPos("hH", "Trackbars")
+        values[4] = cv2.getTrackbarPos("lS", "Trackbars")
+        values[5] = cv2.getTrackbarPos("hS", "Trackbars")
+        values[6] = cv2.getTrackbarPos("lV", "Trackbars")
+        values[7] = cv2.getTrackbarPos("hV", "Trackbars")
+    
+        if (exposure != values[0]):
+            camera.set(cv2.CAP_PROP_EXPOSURE, values[0])
+        if (wb != values[1]):
+            camera.set(cv2.CAP_PROP_WB_TEMPERATURE, values[1])
+    
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        lower_limits = np.array([values[2], values[4], values[6]])
+        upper_limits = np.array([values[3], values[5], values[7]])
+        thresholded = cv2.inRange(hsv, lower_limits, upper_limits)
+    
+        # Display the images
+        cv2.imshow("Original", frame)
+        cv2.imshow("Thresholded", thresholded)
+
+        # Quit the program when "q" is pressed
+        if (cv2.waitKey(1) & 0xFF) == ord("q"):
+            break
+
     write_values_to_file(file_path)
-
-
+    camera.release()
+    cv2.destroyAllWindows()
+    
 if __name__ == "__main__":
     main()
 
