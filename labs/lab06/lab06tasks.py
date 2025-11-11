@@ -11,6 +11,7 @@ camera = None
 my_robot = go.EasyGoPiGo3()
 
 values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
+i=0
 
 def init_camera():
     global camera
@@ -56,7 +57,7 @@ def get_line_location(frame):
     lower_limits = np.array([values[2], values[4], values[6]])
     upper_limits = np.array([values[3], values[5], values[7]])
     thresholded = cv2.inRange(hsv, lower_limits, upper_limits)
-    cv2.imshow("Original", roi)
+    #cv2.imshow("Original", roi)
     
     y, x = np.nonzero(thresholded)
     if (len(x)!=0):
@@ -71,12 +72,33 @@ def bang_bang(linelocation):
     width = 1280
     center = width/2
     
-    pass
+    if (linelocation <= center):
+        my_robot.left()
+    elif (linelocation > center):
+        my_robot.right()
 
 
 def bang_bang_hysteresis(linelocation):
-
-    pass
+    global i
+    width = 1280
+    center = width/2
+    margin = 200
+    
+    switch_left = center - margin
+    switch_right = center + margin
+    
+    if (i==0):
+        if (linelocation <= center):
+            my_robot.left()
+        elif (linelocation > center):
+            my_robot.right()
+        i=1
+    else:
+        if (linelocation <= switch_left):
+            my_robot.left()
+        elif (linelocation >= switch_right):
+            my_robot.right()
+        
 
 
 def proportional_controller(linelocation):
@@ -104,12 +126,14 @@ def main():
             fps = 1 / (difference / 1_000_000_000)
             cv2.putText(frame, "fps: %0.2f"%fps, (5, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255), 2)
             last_time = time.time_ns()
-           # cv2.imshow("Original", frame)
+            
+            roi = frame[720-100:720, :]
+            cv2.imshow("ROI", roi)
         
             linelocation = get_line_location(frame)
-            print("line:", linelocation)
+            
             #bang_bang(linelocation)
-            # bang_bang_hysteresis(linelocation)
+            bang_bang_hysteresis(linelocation)
             # proportional_controller(linelocation)
             # pid_controller(linelocation)
 
