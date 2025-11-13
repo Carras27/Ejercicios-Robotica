@@ -6,12 +6,12 @@ import numpy as np
 import os
 import time
 
-gospeed = 450
+gospeed = 1000
 camera = None
 my_robot = go.EasyGoPiGo3()
 
 values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
-i=0
+j=0
 
 def init_camera():
     global camera
@@ -59,7 +59,7 @@ def get_line_location(frame):
     thresholded = cv2.inRange(hsv, lower_limits, upper_limits)
     #cv2.imshow("Original", roi)
     
-    y, x = np.nonzero(thresholded)
+    _, x = np.nonzero(thresholded)
     if (len(x)!=0):
         line = np.mean(x)
     else:
@@ -79,7 +79,7 @@ def bang_bang(linelocation):
 
 
 def bang_bang_hysteresis(linelocation):
-    global i
+    global j
     width = 1280
     center = width/2
     margin = 200
@@ -87,12 +87,12 @@ def bang_bang_hysteresis(linelocation):
     switch_left = center - margin
     switch_right = center + margin
     
-    if (i==0):
+    if (j==0):
         if (linelocation <= center):
             my_robot.left()
         elif (linelocation > center):
             my_robot.right()
-        i=1
+        j=1
     else:
         if (linelocation <= switch_left):
             my_robot.left()
@@ -102,8 +102,17 @@ def bang_bang_hysteresis(linelocation):
 
 
 def proportional_controller(linelocation):
-
-    pass
+    width = 1280
+    setPoint = width/2
+    
+    error = linelocation - setPoint # If line on the right, positive error
+    K_p = 0.5
+    P_out = K_p * error
+    
+    baseSpeed = 450
+    my_robot.set_motor_dps(my_robot.MOTOR_LEFT, baseSpeed + P_out)
+    my_robot.set_motor_dps(my_robot.MOTOR_RIGHT, baseSpeed - P_out)
+        
 
 
 def pid_controller(linelocation):
@@ -133,8 +142,8 @@ def main():
             linelocation = get_line_location(frame)
             
             #bang_bang(linelocation)
-            bang_bang_hysteresis(linelocation)
-            # proportional_controller(linelocation)
+            #bang_bang_hysteresis(linelocation)
+            proportional_controller(linelocation)
             # pid_controller(linelocation)
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
