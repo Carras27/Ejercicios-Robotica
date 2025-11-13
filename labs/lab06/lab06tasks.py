@@ -12,6 +12,8 @@ my_robot = go.EasyGoPiGo3()
 
 values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
 j=0
+integral_error = 0
+previous_error = 0
 
 def init_camera():
     global camera
@@ -115,9 +117,37 @@ def proportional_controller(linelocation):
         
 
 
-def pid_controller(linelocation):
+def pid_controller(linelocation, Dt):
+    global integral_error, previous_error
+    width = 1280
+    setPoint = width/2
+    
+    error = linelocation - setPoint # If line on the right, positive error
+    
+    # Coefficients
+    #K_u = 0.65
+    K_p = 0.65
+    T_u = 0 # 10.5 / 6
+    K_i = 0
+    K_d = 0
+    
+    # P: Proportional part
+    P_out = K_p * error 
+    
+    #I: Integral part
+    integral_error += error * Dt
+    I_out = K_i * integral_error
 
-    pass
+    #D: Derivative part
+    derivative_error = (error - previous_error) / Dt
+    D_out = K_d * derivative_error
+    previous_error = error # Save current error for next iteration
+    
+    PID_out = P_out + I_out + D_out
+    
+    baseSpeed = 450
+    my_robot.set_motor_dps(my_robot.MOTOR_LEFT, baseSpeed + PID_out)
+    my_robot.set_motor_dps(my_robot.MOTOR_RIGHT, baseSpeed - PID_out)
 
 def main():
     script_path = os.path.dirname(__file__)
@@ -143,8 +173,8 @@ def main():
             
             #bang_bang(linelocation)
             #bang_bang_hysteresis(linelocation)
-            proportional_controller(linelocation)
-            # pid_controller(linelocation)
+            #proportional_controller(linelocation)
+            pid_controller(linelocation, difference)
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
