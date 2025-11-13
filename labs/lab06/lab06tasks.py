@@ -6,7 +6,7 @@ import numpy as np
 import os
 import time
 
-gospeed = 200
+gospeed = 450
 camera = None
 my_robot = go.EasyGoPiGo3()
 

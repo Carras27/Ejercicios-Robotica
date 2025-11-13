@@ -2,7 +2,7 @@ Exposure:200
 WB:1000
 lH:0
 hH:96
-lS:89
+lS:85
 hS:255
-lV:33
+lV:112
 hV:255
