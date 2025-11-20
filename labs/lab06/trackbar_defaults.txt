@@ -1,8 +1,8 @@
 Exposure:200
 WB:1000
 lH:0
-hH:96
-lS:85
+hH:92
+lS:96
 hS:255
-lV:112
+lV:120
 hV:255

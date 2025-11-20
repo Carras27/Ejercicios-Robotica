@@ -117,19 +117,20 @@ def proportional_controller(linelocation):
         
 
 
-def pid_controller(linelocation, Dt):
+def pid_controller(linelocation):
     global integral_error, previous_error
     width = 1280
     setPoint = width/2
+    Dt= 0.065 # 1/average_fps (15.36)
     
     error = linelocation - setPoint # If line on the right, positive error
     
     # Coefficients
-    #K_u = 0.65
-    K_p = 0.65
-    T_u = 0 # 10.5 / 6
-    K_i = 0
-    K_d = 0
+    K_u = 0.9
+    K_p = 0.6 * K_u
+    T_u = 24.66 # 9.63/6   9.79/6  9.49/6 - average fps = 15.36 -> completes oscillation every 24,66 frames
+    K_i = (1.2 * K_u) / T_u
+    K_d = 0.1#(3 * K_u * T_u)/40
     
     # P: Proportional part
     P_out = K_p * error 
@@ -163,7 +164,6 @@ def main():
             current_time = time.time_ns()
             difference = current_time - last_time
             fps = 1 / (difference / 1_000_000_000)
-            cv2.putText(frame, "fps: %0.2f"%fps, (5, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255), 2)
             last_time = time.time_ns()
             
             roi = frame[720-100:720, :]
@@ -174,7 +174,7 @@ def main():
             #bang_bang(linelocation)
             #bang_bang_hysteresis(linelocation)
             #proportional_controller(linelocation)
-            pid_controller(linelocation, difference)
+            pid_controller(linelocation)
 
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
