@@ -1,0 +1,8 @@
+Exposure:500
+WB:1000
+lH:0
+hH:80
+lS:39
+hS:255
+lV:215
+hV:255
