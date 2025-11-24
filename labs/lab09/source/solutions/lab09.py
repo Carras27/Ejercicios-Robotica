@@ -1,0 +1,156 @@
+TASK_NUMBER = 0 # Update this value in the beginning of each task!
+
+
+####################################################
+# Task 1: Calculate velocity for different sensors #
+####################################################
+def calculate_velocity(position1, time1, position2, time2):
+    """
+    Calculate the velocity based on two positions and
+    the times at which these positions were measured.
+    :param position1: A floating point number representing the position of the robot at time1
+    :param time1: A floating point number representing the time at which position1 was measured
+    :param position2: A floating point number representing the position of the robot at time2
+    :param time2: A floating point number representing the time at which position2 was measured
+    :return: The velocity calculated from the two positions
+    """
+    return 0
+
+
+#####################################
+# Task 2: Live encoder adjustment   #
+#####################################
+def measure_with_encoders_enhanced(robot, current_marker_index):
+    """
+    Calculate the distance to the end of the track using encoders and when the
+    robot moves to the next marker remove any drift accumulated by the encoders.
+    :param robot: The same gopigo robot object that you have used in previous labs
+    :param current_marker_index: The index of the marker that the robot is currently
+                                 on, it is the same value as the one returned by
+                                 check_markers(marker_sensor_value, current_marker_index)
+                                 function that you implemented in lab08
+    :return: The distance from the wall, measured with the combination of encoders and markers
+    """
+    return 0
+
+
+############################################
+# Task 3: Implement complementary filter   #
+############################################
+def complementary_filter(us_pos, enc_pos):
+    """
+    Implement the complementary filter.
+    :param us_pos: The latest position measurement from the ultrasonic sensor,
+                   this is the value from measure_with_ultrasonic(raspberry_pico)
+                   function implemented in lab08
+    :param enc_pos: The latest position measurement from the encoders,
+                    this is the value from measure_with_encoders(robot)
+                    function implemented in lab08
+    :return: The updated position estimate from the complementary filter
+    """
+    # Fill in the function.
+    return 0
+
+
+##############################################
+#           Task 4: Kalman Filter            #
+# The following code blocks should be edited #
+#    while solving the Kalman filter task.   #
+##############################################
+
+# A class for performing operations with Gaussians
+class Gaussian:
+    def __init__(self, mu, sigma):
+        # Initializes a Gaussian with given mu and sigma values
+        self.mu = mu
+        self.sigma = sigma
+
+    def __repr__(self):
+        # Allows the gaussian to be displayed as a string
+        return f"Gaussian(mu={self.mu}, sigma={self.sigma})"
+
+    #################################################
+    # Task 4.2: Implement addition of two Gaussians #
+    #################################################
+    def __add__(self, other: 'Gaussian'):
+        """
+        Add two gaussians.
+        :param self: The previous location estimate gaussian
+        :param other: The gaussian to add
+        :return: The sum of the two gaussians (which is also a gaussian)
+        """
+        return
+
+    #######################################################
+    # Task 4.3: Implement multiplication of two Gaussians #
+    #######################################################
+    def __mul__(self, other: 'Gaussian'):
+        """
+        Multiply two gaussians.
+        :param self: The previous location estimate gaussian
+        :param other: The gaussian to multiply
+        :return: The product of the two gaussians (which is also a gaussian)
+        """
+        return
+
+
+# A Kalman filter class
+class Kalman:
+    def __init__(self, initial_gaussian: Gaussian):
+        # Initializes a Kalman filter with the initial state given as an input
+        self.filtered_result = initial_gaussian
+
+    def __repr__(self):
+        # Allows the Kalman filter to be displayed as a string
+        return f"Kalman({self.filtered_result})"
+
+    ########################################
+    # Task 4.2: Implement the predict step #
+    ########################################
+    def predict(self, measurement: Gaussian):
+        """
+        Kalman filter predict step.
+        :param self: The kalman filter instance
+        :param measurement: The measurement to predict upon
+        :return: The new position estimate
+        """
+        # Fill in the function
+        return 0
+
+    #######################################
+    # Task 4.3: Implement the update step #
+    #######################################
+    def update(self, measurement: Gaussian):
+        """
+        Kalman filter update step.
+        :param self: The kalman filter instance
+        :param measurement: The measurement to update upon
+        :return: The new position estimate
+        """
+        # Fill in the function
+        return 0
+
+# Global variables for holding the encoder difference and camera Gaussians
+# and the Kalman class object for use in other files
+# DO NOT CHANGE THE NAMES OF THESE VARIABLES!
+camera_gaussian = None
+encoder_diff_gaussian = None
+kalman_filter = Kalman(None)
+
+def on_encoder_measurement(enc_pos):
+    """
+    This function is called every time the robot's encoders
+    receive a new reading. Do Kalman prediction here.
+    :param enc_pos: The latest position measurement from the encoders
+    :return: The updated position estimate from the Kalman filter or None if the estimate should not change
+    """
+    return
+
+def on_camera_measurement(cam_pos):
+    """
+    This function is called every time the robot calculates a new
+    position estimate from the camera image. Do Kalman update here.
+    :param cam_pos: The latest position estimate based on the image from the camera
+    :return: The updated position estimate from the Kalman filter or None if the estimate should not change
+    """
+    return
