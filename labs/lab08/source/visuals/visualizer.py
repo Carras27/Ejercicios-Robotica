@@ -80,6 +80,7 @@ class Visualizer:
         distance_plot.hideAxis('top')
         distance_plot.setAspectLocked()
         distance_plot.addLegend(offset=(800, 20), labelTextColor=[0,0,0,255], verSpacing=-10, labelTextSize='10pt')
+        self.distance_plot = distance_plot
 
         # Initialize curves for each sensor
         if self.show_ultrasonic:
@@ -220,8 +221,8 @@ class Visualizer:
             # Create the plot background
             self.win_distance.nextRow()
             kalman_plot = self.win_distance.addPlot()
-            kalman_plot.setXRange(-10, 2000)
-            kalman_plot.setYRange(0, 0.02)
+            kalman_plot.setXLink(self.distance_plot)
+            kalman_plot.setYRange(0, 0.03)
             kalman_plot.hideAxis('left')
             kalman_plot.addLegend()
 
