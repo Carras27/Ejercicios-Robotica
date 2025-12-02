@@ -51,6 +51,9 @@ class Visualizer:
         self.show_encoders_enhanced = task in [2]
         self.show_complementary = task in [3]
 
+        # Used in extra task
+        self.show_generated_map = task in [-1]
+
 
     def __init__(self, app, task_number=-1):
         self.app = app
@@ -298,7 +301,7 @@ class Visualizer:
             self._plot_gaussian(self.current_state.get_enc_gaussian(), "Encoders (delta)")
             self._plot_gaussian(self.current_state.get_kalman_result_gaussian(), "Filtered result")
 
-        if self.current_state.get_generated_map_image() is not None:
+        if self.show_generated_map and self.current_state.get_generated_map_image() is not None:
             if self.win_generated_map is not None:
                 self._update_generated_map(self.current_state.get_generated_map_image())
             else:
