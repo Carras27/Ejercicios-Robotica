@@ -1,4 +1,4 @@
-States: start, searchingPilars(0), searchingPilars(1), pilarsDetected
+States: start, searchingPilars(0), searchingPilars(1), pilarsDetected, crossing, crossed
 
 (start)
 if 0 blobs detected -> searchingPilars(0)
