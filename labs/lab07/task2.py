@@ -57,18 +57,19 @@ def rotate_robot(location):
     center = width/2
     
     error = center - location
-    if (error>200 or error<-200):
-        turn = (error / width) * 90
-        my_robot.turn_degrees(-turn, False) #positive turns right
+    K_p = 0.07
+    if (abs(error) > 170):
+        turn = error * K_p
+        my_robot.turn_degrees(-turn, True) #positive turns right
 
 # Function to maintain the ball to the same distance always
 def move_robot(size):
-    if (size>150):
+    if (size>100):
         my_robot.backward()
-    elif (size<100):
+    elif (size<60):
         my_robot.forward()
     else:
-        my_robot.stop()
+        my_robot.steer(0, 0)
         
         
 def main():
@@ -79,6 +80,7 @@ def main():
     
     lower_limits = np.array([values[2], values[4], values[6]])
     upper_limits = np.array([values[3], values[5], values[7]])
+    init_camera()
     
     #Set parameters for blob detector
     blobparams = cv2.SimpleBlobDetector_Params()
@@ -93,18 +95,29 @@ def main():
     detector = cv2.SimpleBlobDetector_create(blobparams)
 
     
-    
+    last_time = time.time_ns()
     while True:
         _, frame = camera.read()
         roi = frame[360-200:360+200, :]
         hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
         thresh = cv2.inRange(hsv, lower_limits, upper_limits)
+        mask = cv2.bitwise_not(thresh)
         
-        kp = detector.detect(thresh)
+        kp = detector.detect(mask)
         
         roi = cv2.drawKeypoints(roi, kp, None, (0,255,0), cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)    
 
+
+        # Calculate and show the frame rate
+        current_time = time.time_ns()
+        difference = current_time - last_time
+        fps = 1 / (difference / 1_000_000_000)
+        last_time = time.time_ns()
+
+            
         cv2.imshow("ROI", roi)
+        cv2.putText(roi, "fps: {fps}" , (250, 200), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 0), 2)
+
         
         if (kp):
             rotate_robot(kp[0].pt[0])
@@ -119,5 +132,4 @@ def main():
     my_robot.stop()
 
 if __name__ == "__main__":
-    init_camera()
     main()

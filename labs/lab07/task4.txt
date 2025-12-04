@@ -1,0 +1,30 @@
+States: start, searchingPilars(0), searchingPilars(1), pilarsDetected
+
+(start)
+if 0 blobs detected -> searchingPilars(0)
+if 1 blob detected -> searchingPilars(1)
+if 2 blobs detected -> pilarsDetected
+
+searchingPilars(0)
+1. Spin left (till see one blob) -> searchingPilars(1)
+
+(searchingPilars(1))
+if detected blob is left to the center
+    1. Spin left (till see two blobs)-> pilarsDetected
+if detected blob is right to the center
+    2. Spin right (till see two blobs) -> pilarsDetected
+
+(pilarsDetected)
+1. calculate gap between two blobs
+loop:
+    2. center the gap in the middle of the camera
+    3. go forward
+    if right blob disappear: spin right
+    if left blob disappear: spin left
+    if both blobs disappear -> crossingPilars
+    
+(crossingPilars)
+1. Go forward 3 seconds -> crossed
+
+(crossed)
+1. stop
