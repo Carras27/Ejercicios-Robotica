@@ -6,7 +6,7 @@ import os
 import numpy as np
 import time
 
-gospeed = 50
+gospeed = 70
 camera = None
 my_robot = go.EasyGoPiGo3()
 values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
@@ -80,11 +80,10 @@ def main():
     #Set parameters for blob detector
     blobparams = cv2.SimpleBlobDetector_Params()
     blobparams.filterByArea = True
-    blobparams.minArea = 100
+    blobparams.minArea = 400
     blobparams.maxArea = 100000
     blobparams.filterByCircularity = False
-    blobparams.filterByInertia = True
-    blobparams.minInertiaRatio = 0.5
+    blobparams.filterByInertia = False
     blobparams.filterByConvexity = False
     blobparams.minDistBetweenBlobs = 0
     detector = cv2.SimpleBlobDetector_create(blobparams)
@@ -110,45 +109,80 @@ def main():
         
         if (state == START):
             #print("0")
-            if (len(keypoints) == 1):
-                state = SEARCHING_PILARS1
-            elif (len(keypoints) == 0):
+            if (len(keypoints) == 0):
                 state = SEARCHING_PILARS0
-            else:
+            elif (len(keypoints) == 1):
+                state = SEARCHING_PILARS1
+            elif (len(keypoints) >= 2):
                 state = PILARS_DETECTED
+                
         elif (state == SEARCHING_PILARS0):
             #print("1")
+            my_robot.set_speed(gospeed/2)
             my_robot.spin_left()
-            if (keypoints): state = SEARCHING_PILARS1
+            if (len(keypoints) >= 1):
+                state = SEARCHING_PILARS1
+                
         elif (state == SEARCHING_PILARS1):
             #print("2")
-            if (keypoints[0].pt[0] < center):
-                my_robot.spin_left()
+            my_robot.set_speed(gospeed/2)
+            if len(keypoints) == 0:
+                state = SEARCHING_PILARS0
+            elif len(keypoints) >= 2:
+                state = PILARS_DETECTED
             else:
-                my_robot.spin_right()
-            if (len(keypoints) == 1): state = PILARS_DETECTED
+                if keypoints[0].pt[0] < center:
+                    my_robot.spin_left()
+                else:
+                    my_robot.spin_right()
+                    
         elif (state == PILARS_DETECTED):
-            my_robot.forward()
-            if (not keypoints):
-                s = 0
-                state = CROSSING
-            if (len(keypoints) == 1): state = SEARCHING_PILARS1
+            my_robot.set_speed(gospeed*2)
+            if (len(keypoints) < 2):
+                state = SEARCHING_PILARS1
+                continue
             
+            #Center if the robot is not centered
+            if (keypoints[0].size < 200 or keypoints[1].size < 200):
+                size_difference = keypoints[0].size - keypoints[1].size
+                if (size_difference > 30):
+                    my_robot.turn_degrees(-70, True)
+                    my_robot.forward()
+                    time.sleep(keypoints[0].size * 0.01)
+                    my_robot.turn_degrees(70, True)
+                elif (size_difference < -30):
+                    my_robot.turn_degrees(70, True)
+                    my_robot.forward()
+                    time.sleep(keypoints[1].size * 0.01)
+                    my_robot.turn_degrees(-70, True)
+                
+            
+            my_robot.set_speed(gospeed/2)
             gap = (keypoints[0].pt[0] + keypoints[1].pt[0]) / 2
-            if (gap < center+50):
+            if (gap < center - 50):
                 my_robot.spin_left()
-            elif (gap > center-50):
+            elif (gap > center + 50):
                 my_robot.spin_right()
             else:
+                my_robot.set_speed(gospeed)
                 my_robot.forward()
+                
+            if (len(keypoints) == 0):
+                state = CROSSING
+                i = 0
+            elif (len(keypoints) == 1):
+                state = SEARCHING_PILARS0
+                
         elif (state == CROSSING):
             print("4")
             i = i+1
-            my_robot.forward
-            if (i > 5000): state = CROSSED
+            my_robot.forward()
+            time.wait(5)
+            state = CROSSED
+            
         elif (state == CROSSED):
             print("5")
-            my_robot.stop
+            my_robot.stop()
             
             
             
@@ -163,4 +197,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-        
