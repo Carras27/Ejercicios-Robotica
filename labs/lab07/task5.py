@@ -6,12 +6,12 @@ import os
 import numpy as np
 import time
 
-gospeed = 70
+gospeed = 120
 camera = None
 my_robot = go.EasyGoPiGo3()
 values = [200, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
-width = 960
-center = width/2
+width = 1280
+center = width/2 #480
 
 #States
 START = 0
@@ -30,7 +30,7 @@ def init_camera():
     
     # Improve video frame rate
     camera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 960)
+    camera.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
     # Read a single frame from the camera before changing any camera settings, otherwise they will reset
@@ -104,9 +104,10 @@ def main():
         keypoints = detector.detect(mask) 
         roi = cv2.drawKeypoints(roi, keypoints, None, (0,255,0), cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)
         
-
         cv2.imshow("ROI", roi)
         
+        frontal = False
+        distance = 0
         if (state == START):
             #print("0")
             if (len(keypoints) == 0):
@@ -118,75 +119,97 @@ def main():
                 
         elif (state == SEARCHING_PILARS0):
             #print("1")
-            my_robot.set_speed(gospeed/2)
+            my_robot.set_speed(gospeed)
             my_robot.spin_left()
             if (len(keypoints) >= 1):
                 state = SEARCHING_PILARS1
                 
         elif (state == SEARCHING_PILARS1):
-            #print("2")
-            my_robot.set_speed(gospeed/2)
+            my_robot.set_speed(gospeed/4)
             if len(keypoints) == 0:
                 state = SEARCHING_PILARS0
             elif len(keypoints) >= 2:
                 state = PILARS_DETECTED
             else:
-                if keypoints[0].pt[0] < center:
+                if keypoints[0].pt[0] <= center:
                     my_robot.spin_left()
                 else:
                     my_robot.spin_right()
                     
         elif (state == PILARS_DETECTED):
-            my_robot.set_speed(gospeed*2)
+            my_robot.set_speed(gospeed)
             if (len(keypoints) < 2):
                 state = SEARCHING_PILARS1
                 continue
-            
             #Center if the robot is not centered
-            if (keypoints[0].size < 200 or keypoints[1].size < 200):
-                size_difference = keypoints[0].size - keypoints[1].size
-                if (size_difference > 30):
-                    my_robot.turn_degrees(-70, True)
-                    my_robot.forward()
-                    time.sleep(keypoints[0].size * 0.01)
-                    my_robot.turn_degrees(70, True)
-                elif (size_difference < -30):
-                    my_robot.turn_degrees(70, True)
-                    my_robot.forward()
-                    time.sleep(keypoints[1].size * 0.01)
-                    my_robot.turn_degrees(-70, True)
-                
-            
-            my_robot.set_speed(gospeed/2)
             gap = (keypoints[0].pt[0] + keypoints[1].pt[0]) / 2
-            if (gap < center - 50):
-                my_robot.spin_left()
-            elif (gap > center + 50):
-                my_robot.spin_right()
+            error = gap - center
+            if (abs(error) > 60):
+                if ((keypoints[0].size > 150 or keypoints[1].size > 150) and not frontal ):
+                    size_difference = keypoints[0].size - keypoints[1].size
+                    
+                    if (size_difference > 20):
+                        my_robot.turn_degrees(-90, True)
+                        my_robot.forward()
+                        p = abs(size_difference) * 0.05
+                        time.sleep(p)
+                        my_robot.turn_degrees(95, True)
+                        gap = (keypoints[0].pt[0] + keypoints[1].pt[0]) / 2
+                        error = gap - center
+                        if (error < -100):
+                            my_robot.set_speed(gospeed/2)
+                            my_robot.spin_left()
+                            time.sleep(0.01)
+                        elif (error > 100):
+                            my_robot.set_speed(gospeed/2)
+                            my_robot.spin_right()
+                            time.sleep(0.01)
+                    elif (size_difference < -20):
+                        my_robot.turn_degrees(90, True)
+                        my_robot.forward()
+                        p = abs(size_difference) * 0.05
+                        time.sleep(p)
+                        my_robot.turn_degrees(-95, True)
+                        gap = (keypoints[0].pt[0] + keypoints[1].pt[0]) / 2
+                        error = gap - center
+                        if (error < -100):
+                            my_robot.set_speed(gospeed/2)
+                            my_robot.spin_left()
+                            time.sleep(0.01)
+                        elif (error > 100):
+                            my_robot.set_speed(gospeed/2)
+                            my_robot.spin_right()
+                            time.sleep(error * 0.01)
+                    
+                    size_difference = keypoints[0].size - keypoints[1].size
+                    if (abs(size_difference) < 10):
+                        qsfrontal = True
+                else:
+                    if (error < - 40):
+                        my_robot.set_speed(gospeed/2)
+                        my_robot.spin_left()
+                    elif (error > 40):
+                        my_robot.set_speed(gospeed/2)
+                        my_robot.spin_right()
             else:
                 my_robot.set_speed(gospeed)
                 my_robot.forward()
                 
-            if (len(keypoints) == 0):
+            
+            if (len(keypoints) > 1):   
+                distance = keypoints[0].pt[0] - keypoints[1].pt[0]
+            if (frontal or distance > 800):
                 state = CROSSING
-                i = 0
-            elif (len(keypoints) == 1):
-                state = SEARCHING_PILARS0
                 
         elif (state == CROSSING):
-            print("4")
-            i = i+1
+            my_robot.set_speed(gospeed*3)
             my_robot.forward()
-            time.wait(5)
+            time.sleep(5)
             state = CROSSED
             
         elif (state == CROSSED):
-            print("5")
             my_robot.stop()
-            
-            
-            
-         
+        
          
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
