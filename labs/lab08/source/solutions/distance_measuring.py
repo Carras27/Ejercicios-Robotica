@@ -3,6 +3,7 @@
 
 # Feel free to add variables and helper functions to this file.
 # Do NOT rename or remove the given functions!
+previous_encoder = 0
 
 def measure_with_ultrasonic(raspberry_pico):
     """
@@ -11,10 +12,12 @@ def measure_with_ultrasonic(raspberry_pico):
     :param raspberry_pico: look at pico_facade.py file to find the right function to use
     :return: measured distance from the wall
     """
+    
 
-    # ADD YOUR IMPLEMENTATION HERE
+    distance = raspberry_pico.get_us_distance()
 
-    return 1800
+    print("distanceUS: ", distance)
+    return distance
 
 
 def measure_with_encoders(robot):
@@ -25,9 +28,11 @@ def measure_with_encoders(robot):
     :return: measured distance from the wall
     """
 
-    # ADD YOUR IMPLEMENTATION HERE
-
-    return 1800
+    speed = robot.get_speed() #DPS
+    encoder = robot.read_encoders_average()
+    distance = 200 - encoder*10
+    print("distanceENC: ", distance)
+    return distance
 
 
 def init_camera(camera):
