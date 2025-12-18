@@ -7,8 +7,8 @@ from PyQt5.QtWidgets import QApplication, QMainWindow
 import pyqtgraph as pg
 
 # Fill the lists with the data you measured
-X = []  # Size [px]
-Y = []  # Distance [mm]
+X = [56, 65, 79,  ]  # Size [px]
+Y = [1800, 1600, 1300, 900, 680, 440, 220]  # Distance [mm]
 
 
 def blob_size_to_distance(blob_size, a, b):
@@ -16,7 +16,7 @@ def blob_size_to_distance(blob_size, a, b):
     TASK: The cost function which parameters we are looking for, replace with correct function
     """
 
-    dist = a * blob_size + b
+    dist = a / blob_size - b
 
     return dist
 
@@ -27,7 +27,7 @@ def main():
         blob_size_to_distance,
         X,
         Y,
-        bounds=([-np.inf, -np.inf], [np.inf, np.inf])
+        bounds=([0, 0], [1_000_000, 1_000_000])
     )
 
     print(optimized_parameters)

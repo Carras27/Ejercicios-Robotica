@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-
+import cv2
+import numpy as np
 
 # Feel free to add variables and helper functions to this file.
 # Do NOT rename or remove the given functions!
 previous_encoder = 0
+
+values = [300, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
+blobparams = cv2.SimpleBlobDetector_Params()
+blobdetector = cv2.SimpleBlobDetector_create(blobparams)
 
 def measure_with_ultrasonic(raspberry_pico):
     """
@@ -34,6 +39,22 @@ def measure_with_encoders(robot):
     #print("distanceENC: ", distance)
     return distance
 
+def get_values_from_file(file_path):
+    """
+    This function reads the trackbar valus from the text file if it exists,
+    otherwise uses some default values. Finally it returns the values.
+    """
+    global values
+    
+    # Open file in read mode
+    with open(file_path, "r") as f:
+        # Read file lines
+        for i, line in enumerate(f):
+            line = line.strip()
+            if line:
+                values[i] = int(line.split(":")[1])
+    f.close()
+    return values
 
 def init_camera(camera):
     """
@@ -42,10 +63,35 @@ def init_camera(camera):
     :param camera: same camera object that you have used in previous labs
     :return: camera object
     """
-
-    # ADD YOUR IMPLEMENTATION HERE
-
+    global blob_detector, values
+    
+    camera.read()
+    # Disable automatic exposure and WB changes
+    camera.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
+    camera.set(cv2.CAP_PROP_AUTO_WB, 0)
+    
+    values = get_values_from_file("source/solutions/trackbar_defaults.txt")
+     # Set exposure and WB values
+     
+    camera.read()
+    
+    camera.set(cv2.CAP_PROP_EXPOSURE, values[0])
+    camera.set(cv2.CAP_PROP_WB_TEMPERATURE, values[1])
+    
+    blobparams = cv2.SimpleBlobDetector_Params()
+    blobparams.filterByArea = True
+    blobparams.minArea = 150
+    blobparams.maxArea = 10000000
+    blobparams.filterByCircularity = True
+    blobparams.minCircularity = 0.5
+    blobparams.maxCircularity = 1.0
+    blobparams.filterByInertia = False
+    blobparams.filterByConvexity = False
+    blobparams.minDistBetweenBlobs = 2000
+    blobdetector = cv2.SimpleBlobDetector_create(blobparams)
+    
     return camera
+
 
 def measure_with_camera(camera):
     """
@@ -54,7 +100,25 @@ def measure_with_camera(camera):
     :param camera: the same camera object you have used in previous labs
     :return: measured distance from the wall. If no blobs are detected return None.
     """
-
-    #ADD YOUR IMPLEMENTATION HERE
-
-    return 1800
+    global blobdetector, values
+    
+    values =  get_values_from_file("source/solutions/trackbar_defaults.txt")
+    lower_limits = np.array([values[2], values[4], values[6]])
+    upper_limits = np.array([values[3], values[5], values[7]])
+#
+    #init_camera(camera)
+    _, frame = camera.read()
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, lower_limits, upper_limits)
+    mask = cv2.bitwise_not(mask)
+    
+    keypoints = blobdetector.detect(mask)
+    length = len(keypoints)
+    print("length: ", length)
+    if length == 0:
+        return None
+    
+    diameter = keypoints[0].size
+    
+    print("Diameter: ", diameter)
+    return diameter

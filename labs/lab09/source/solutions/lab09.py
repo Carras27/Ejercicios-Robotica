@@ -14,12 +14,20 @@ def calculate_velocity(position1, time1, position2, time2):
     :param time2: A floating point number representing the time at which position2 was measured
     :return: The velocity calculated from the two positions
     """
-    return 0
+    if time2 == time1:
+        return 0.0  
+
+    velocity = (position2 - position1) / (time2 - time1)
+    return velocity
 
 
 #####################################
 # Task 2: Live encoder adjustment   #
 #####################################
+MARKER_DISTANCES = [1800, 1600, 1300, 900, 680, 440, 220]
+last_marker_index = None
+encoder_offset = 0.0
+last_encoder_value = 0.0
 def measure_with_encoders_enhanced(robot, current_marker_index):
     """
     Calculate the distance to the end of the track using encoders and when the
@@ -31,6 +39,28 @@ def measure_with_encoders_enhanced(robot, current_marker_index):
                                  function that you implemented in lab08
     :return: The distance from the wall, measured with the combination of encoders and markers
     """
+    
+     global last_marker_index, encoder_offset, last_encoder_value
+
+    encoder_value = robot.read_encoders_average()
+
+    if last_marker_index is None:
+        last_marker_index = current_marker_index
+        encoder_offset = encoder_value
+        last_encoder_value = encoder_value
+        return MARKER_DISTANCES[current_marker_index]
+
+    if current_marker_index != last_marker_index:
+        encoder_offset = encoder_value
+        last_marker_index = current_marker_index
+        last_encoder_value = encoder_value
+        return MARKER_DISTANCES[current_marker_index]
+
+    delta = encoder_value - encoder_offset
+    distance = MARKER_DISTANCES[current_marker_index] - delta
+
+    last_encoder_value = encoder_value
+    return distance
     return 0
 
 
