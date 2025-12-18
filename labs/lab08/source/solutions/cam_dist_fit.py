@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import QApplication, QMainWindow
 import pyqtgraph as pg
 
 # Fill the lists with the data you measured
-X = [56, 65, 79,  ]  # Size [px]
+X = [56, 65, 79, 114, 151, 233, 466]  # Size [px]
 Y = [1800, 1600, 1300, 900, 680, 440, 220]  # Distance [mm]
 
 
