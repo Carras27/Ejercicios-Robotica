@@ -31,7 +31,7 @@ def measure_with_encoders(robot):
     speed = robot.get_speed() #DPS
     encoder = robot.read_encoders_average()
     distance = 1800 - encoder*10
-    print("distanceENC: ", distance)
+    #print("distanceENC: ", distance)
     return distance
 
 
