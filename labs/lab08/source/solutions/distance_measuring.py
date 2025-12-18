@@ -16,7 +16,7 @@ def measure_with_ultrasonic(raspberry_pico):
 
     distance = raspberry_pico.get_us_distance()
 
-    print("distanceUS: ", distance)
+    #print("distanceUS: ", distance)
     return distance
 
 
@@ -30,7 +30,7 @@ def measure_with_encoders(robot):
 
     speed = robot.get_speed() #DPS
     encoder = robot.read_encoders_average()
-    distance = 200 - encoder*10
+    distance = 1800 - encoder*10
     print("distanceENC: ", distance)
     return distance
 
