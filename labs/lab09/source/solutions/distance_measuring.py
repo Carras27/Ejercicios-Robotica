@@ -9,8 +9,8 @@ previous_encoder = 0
 values = [300, 1000, 0, 179, 0, 255, 0, 255] #Exposure, WB, lH, hH, lS, hS, lV, hV
 blobparams = cv2.SimpleBlobDetector_Params()
 blobdetector = cv2.SimpleBlobDetector_create(blobparams)
-A = 102338
-B = 0
+A = 130142.93
+B = 64.09
 
 def measure_with_ultrasonic(raspberry_pico):
     """
@@ -65,12 +65,13 @@ def init_camera(camera):
     :param camera: same camera object that you have used in previous labs
     :return: camera object
     """
-    global blob_detector, values
+    global blobdetector, values
     
     camera.read()
     # Disable automatic exposure and WB changes
     camera.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
     camera.set(cv2.CAP_PROP_AUTO_WB, 0)
+    camera.read()
     
     values = get_values_from_file("source/solutions/trackbar_defaults.txt")
      # Set exposure and WB values
@@ -81,13 +82,13 @@ def init_camera(camera):
     blobparams = cv2.SimpleBlobDetector_Params()
     blobparams.filterByArea = True
     blobparams.minArea = 150
-    blobparams.maxArea = 10000000
+    blobparams.maxArea = 1000000
     blobparams.filterByCircularity = True
-    blobparams.minCircularity = 0.5
+    blobparams.minCircularity = 0.7
     blobparams.maxCircularity = 1.0
     blobparams.filterByInertia = False
     blobparams.filterByConvexity = False
-    blobparams.minDistBetweenBlobs = 2000
+    blobparams.minDistBetweenBlobs = 50
     blobdetector = cv2.SimpleBlobDetector_create(blobparams)
     
     return camera
@@ -110,10 +111,9 @@ def measure_with_camera(camera):
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, lower_limits, upper_limits)
     mask = cv2.bitwise_not(mask)
-    
+
     keypoints = blobdetector.detect(mask)
     length = len(keypoints)
-    print("length: ", length)
     if length == 0:
         return None
     

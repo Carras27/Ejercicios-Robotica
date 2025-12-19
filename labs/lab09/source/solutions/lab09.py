@@ -1,4 +1,4 @@
-TASK_NUMBER = 0 # Update this value in the beginning of each task!
+TASK_NUMBER = 1 # Update this value in the beginning of each task!
 
 
 ####################################################
@@ -40,27 +40,27 @@ def measure_with_encoders_enhanced(robot, current_marker_index):
     :return: The distance from the wall, measured with the combination of encoders and markers
     """
     
-     global last_marker_index, encoder_offset, last_encoder_value
-
-    encoder_value = robot.read_encoders_average()
-
-    if last_marker_index is None:
-        last_marker_index = current_marker_index
-        encoder_offset = encoder_value
-        last_encoder_value = encoder_value
-        return MARKER_DISTANCES[current_marker_index]
-
-    if current_marker_index != last_marker_index:
-        encoder_offset = encoder_value
-        last_marker_index = current_marker_index
-        last_encoder_value = encoder_value
-        return MARKER_DISTANCES[current_marker_index]
-
-    delta = encoder_value - encoder_offset
-    distance = MARKER_DISTANCES[current_marker_index] - delta
-
-    last_encoder_value = encoder_value
-    return distance
+#     global last_marker_index, encoder_offset, last_encoder_value
+# 
+#     encoder_value = robot.read_encoders_average()
+# 
+#     if last_marker_index is None:
+#         last_marker_index = current_marker_index
+#         encoder_offset = encoder_value
+#         last_encoder_value = encoder_value
+#         return MARKER_DISTANCES[current_marker_index]
+# 
+#     if current_marker_index != last_marker_index:
+#         encoder_offset = encoder_value
+#         last_marker_index = current_marker_index
+#         last_encoder_value = encoder_value
+#         return MARKER_DISTANCES[current_marker_index]
+# 
+#     delta = encoder_value - encoder_offset
+#     distance = MARKER_DISTANCES[current_marker_index] - delta
+# 
+#     last_encoder_value = encoder_value
+#     return distance
     return 0
 
 
