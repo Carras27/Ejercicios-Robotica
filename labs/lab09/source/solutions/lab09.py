@@ -1,4 +1,5 @@
-TASK_NUMBER = 2 # Update this value in the beginning of each task!
+import numpy as np
+TASK_NUMBER = 4 # Update this value in the beginning of each task!
 
 
 ####################################################
@@ -63,10 +64,11 @@ def measure_with_encoders_enhanced(robot, current_marker_index):
 ############################################
 # Task 3: Implement complementary filter   #
 ############################################
-ALPHA = 0.3   # ultrasonic
-BETA = 0.7    # encoder
+ALPHA = 0.1   # ultrasonic
+BETA = 0.9  # encoder
 
 prev_pos = None
+prev_enc = 0
 def complementary_filter(us_pos, enc_pos):
     """
     Implement the complementary filter.
@@ -79,14 +81,15 @@ def complementary_filter(us_pos, enc_pos):
     :return: The updated position estimate from the complementary filter
     """
     
-    global prev_pos
+    global prev_pos, prev_enc
 
     if prev_pos is None:
         prev_pos = us_pos
         return prev_pos
 
-    new_pos = ALPHA * us_pos + BETA * enc_pos
+    new_pos = ALPHA * us_pos + BETA * (prev_pos + (enc_pos - prev_enc))
     prev_pos = new_pos
+    prev_enc = enc_pos
     return new_pos
 
 
@@ -171,10 +174,10 @@ class Kalman:
 # Global variables for holding the encoder difference and camera Gaussians
 # and the Kalman class object for use in other files
 # DO NOT CHANGE THE NAMES OF THESE VARIABLES!
-camera_gaussian = None
-encoder_diff_gaussian = None
+camera_gaussian = Gaussian(0, 70)
+encoder_diff_gaussian = Gaussian(0, 70)
 kalman_filter = Kalman(None)
-
+prev_enc = 0
 def on_encoder_measurement(enc_pos):
     """
     This function is called every time the robot's encoders
@@ -182,8 +185,13 @@ def on_encoder_measurement(enc_pos):
     :param enc_pos: The latest position measurement from the encoders
     :return: The updated position estimate from the Kalman filter or None if the estimate should not change
     """
+    global prev_enc
+    delta = enc_pos - prev_enc
+    prev_enc = enc_pos
+    encoder_diff_gaussian.mu = delta
     return
-
+# N = 200
+# data = []
 def on_camera_measurement(cam_pos):
     """
     This function is called every time the robot calculates a new
@@ -191,4 +199,12 @@ def on_camera_measurement(cam_pos):
     :param cam_pos: The latest position estimate based on the image from the camera
     :return: The updated position estimate from the Kalman filter or None if the estimate should not change
     """
-    return
+#     data.append(cam_pos)
+# 
+#     if len(data) > N:
+#         data.pop(0)
+#     
+#     sigma = np.std(data) # around 70
+#     print("std: ", sigma)
+    camera_gaussian.mu = cam_pos
+    return 

@@ -30,6 +30,7 @@ def follow_line(should_close):
         leftmost = line_sensor_values["IR_LEFT"]
         right = line_sensor_values["IR_MID_RIGHT"]
         rightmost = line_sensor_values["IR_RIGHT"]
+        
         if current_marker_index==6 :
             robot.stop()
         else:
@@ -40,7 +41,7 @@ def follow_line(should_close):
                 robot.left()
             elif not middle:
                 robot.forward()
-
+                
         should_close.wait(0.02)
 
 
