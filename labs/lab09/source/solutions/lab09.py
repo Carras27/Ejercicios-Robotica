@@ -1,4 +1,4 @@
-TASK_NUMBER = 1 # Update this value in the beginning of each task!
+TASK_NUMBER = 2 # Update this value in the beginning of each task!
 
 
 ####################################################
@@ -24,10 +24,9 @@ def calculate_velocity(position1, time1, position2, time2):
 #####################################
 # Task 2: Live encoder adjustment   #
 #####################################
-MARKER_DISTANCES = [1800, 1600, 1300, 900, 680, 440, 220]
+MARKER_DISTANCES = [1800, 1600, 1300, 900, 680, 440, 220, 2000]
 last_marker_index = None
 encoder_offset = 0.0
-last_encoder_value = 0.0
 def measure_with_encoders_enhanced(robot, current_marker_index):
     """
     Calculate the distance to the end of the track using encoders and when the
@@ -40,33 +39,34 @@ def measure_with_encoders_enhanced(robot, current_marker_index):
     :return: The distance from the wall, measured with the combination of encoders and markers
     """
     
-#     global last_marker_index, encoder_offset, last_encoder_value
-# 
-#     encoder_value = robot.read_encoders_average()
-# 
-#     if last_marker_index is None:
-#         last_marker_index = current_marker_index
-#         encoder_offset = encoder_value
-#         last_encoder_value = encoder_value
-#         return MARKER_DISTANCES[current_marker_index]
-# 
-#     if current_marker_index != last_marker_index:
-#         encoder_offset = encoder_value
-#         last_marker_index = current_marker_index
-#         last_encoder_value = encoder_value
-#         return MARKER_DISTANCES[current_marker_index]
-# 
-#     delta = encoder_value - encoder_offset
-#     distance = MARKER_DISTANCES[current_marker_index] - delta
-# 
-#     last_encoder_value = encoder_value
-#     return distance
-    return 0
+    global last_marker_index, encoder_offset
+
+    encoder_value = robot.read_encoders_average()
+
+    if last_marker_index is None:
+        last_marker_index = current_marker_index
+        encoder_offset = encoder_value
+        return MARKER_DISTANCES[current_marker_index]
+
+    if current_marker_index != last_marker_index:
+        encoder_offset = encoder_value
+        last_marker_index = current_marker_index
+        return MARKER_DISTANCES[current_marker_index]
+
+    delta = encoder_value - encoder_offset
+    distance = MARKER_DISTANCES[current_marker_index] - delta*10
+
+    last_encoder_value = encoder_value
+    return distance
 
 
 ############################################
 # Task 3: Implement complementary filter   #
 ############################################
+ALPHA = 0.3   # ultrasonic
+BETA = 0.7    # encoder
+
+prev_pos = None
 def complementary_filter(us_pos, enc_pos):
     """
     Implement the complementary filter.
@@ -78,8 +78,16 @@ def complementary_filter(us_pos, enc_pos):
                     function implemented in lab08
     :return: The updated position estimate from the complementary filter
     """
-    # Fill in the function.
-    return 0
+    
+    global prev_pos
+
+    if prev_pos is None:
+        prev_pos = us_pos
+        return prev_pos
+
+    new_pos = ALPHA * us_pos + BETA * enc_pos
+    prev_pos = new_pos
+    return new_pos
 
 
 ##############################################
