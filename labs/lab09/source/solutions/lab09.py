@@ -120,7 +120,10 @@ class Gaussian:
         :param other: The gaussian to add
         :return: The sum of the two gaussians (which is also a gaussian)
         """
-        return
+        res_sigma = ((self.sigma*self.sigma) + (other.sigma*other.sigma))**0.5
+        res_mu = self.mu + other.mu
+        return Gaussian(res_mu, res_sigma)
+    
 
     #######################################################
     # Task 4.3: Implement multiplication of two Gaussians #
@@ -132,7 +135,10 @@ class Gaussian:
         :param other: The gaussian to multiply
         :return: The product of the two gaussians (which is also a gaussian)
         """
-        return
+        
+        result_mu = (self.mu* (other.sigma**2) + other.mu*(self.sigma**2)) / (self.sigma**2 + other.sigma**2)
+        result_sigma = (1/((1/(self.sigma**2)) + (1/(other.sigma**2))))**0.5
+        return Gaussian(result_mu, result_sigma)
 
 
 # A Kalman filter class
@@ -145,6 +151,7 @@ class Kalman:
         # Allows the Kalman filter to be displayed as a string
         return f"Kalman({self.filtered_result})"
 
+    
     ########################################
     # Task 4.2: Implement the predict step #
     ########################################
@@ -155,8 +162,8 @@ class Kalman:
         :param measurement: The measurement to predict upon
         :return: The new position estimate
         """
-        # Fill in the function
-        return 0
+        self.filtered_result = self.filtered_result + measurement
+        return self.filtered_result.mu
 
     #######################################
     # Task 4.3: Implement the update step #
@@ -168,8 +175,8 @@ class Kalman:
         :param measurement: The measurement to update upon
         :return: The new position estimate
         """
-        # Fill in the function
-        return 0
+        self.filtered_result = self.filtered_result * measurement
+        return self.filtered_result.mu
 
 # Global variables for holding the encoder difference and camera Gaussians
 # and the Kalman class object for use in other files
@@ -177,7 +184,7 @@ class Kalman:
 camera_gaussian = Gaussian(0, 70)
 encoder_diff_gaussian = Gaussian(0, 5)
 kalman_filter = Kalman(None)
-prev_enc = 0
+previous_enc = 0
 def on_encoder_measurement(enc_pos):
     """
     This function is called every time the robot's encoders
@@ -185,13 +192,19 @@ def on_encoder_measurement(enc_pos):
     :param enc_pos: The latest position measurement from the encoders
     :return: The updated position estimate from the Kalman filter or None if the estimate should not change
     """
-    global prev_enc
-    delta = enc_pos - prev_enc
-    prev_enc = enc_pos
+    global previous_enc
+    delta = enc_pos - previous_enc
+    previous_enc = enc_pos
     encoder_diff_gaussian.mu = delta
-    return
+    if (kalman_filter.filtered_result != None):
+        result = kalman_filter.predict(encoder_diff_gaussian)
+    else:
+        result = None
+    
+    return result
 # N = 200
 # data = []
+initial_value = 0
 def on_camera_measurement(cam_pos):
     """
     This function is called every time the robot calculates a new
@@ -207,6 +220,14 @@ def on_camera_measurement(cam_pos):
 #     sigma = np.std(data) # around 70
 #     print("std: ", sigma)
    # print("pos: ", cam_pos)
+    global initial_value
+   
     if (cam_pos != None and cam_pos > 100 and cam_pos < 1900 ):
-        camera_gaussian.mu = cam_pos
+        if initial_value == 0:
+            initial_value = cam_pos
+            camera_gaussian.mu = initial_value
+            kalman_filter.filtered_result = camera_gaussian
+        else:
+            camera_gaussian.mu = cam_pos
+            return kalman_filter.update(camera_gaussian)
     return 
