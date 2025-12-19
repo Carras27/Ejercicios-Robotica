@@ -175,7 +175,7 @@ class Kalman:
 # and the Kalman class object for use in other files
 # DO NOT CHANGE THE NAMES OF THESE VARIABLES!
 camera_gaussian = Gaussian(0, 70)
-encoder_diff_gaussian = Gaussian(0, 70)
+encoder_diff_gaussian = Gaussian(0, 5)
 kalman_filter = Kalman(None)
 prev_enc = 0
 def on_encoder_measurement(enc_pos):
@@ -206,5 +206,7 @@ def on_camera_measurement(cam_pos):
 #     
 #     sigma = np.std(data) # around 70
 #     print("std: ", sigma)
-    camera_gaussian.mu = cam_pos
+   # print("pos: ", cam_pos)
+    if (cam_pos != None and cam_pos > 100 and cam_pos < 1900 ):
+        camera_gaussian.mu = cam_pos
     return 
