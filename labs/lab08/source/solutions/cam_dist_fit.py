@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import QApplication, QMainWindow
 import pyqtgraph as pg
 
 # Fill the lists with the data you measured
-X = [56, 65, 79, 114, 151, 233, 466]  # Size [px]
+X = [67, 84, 93, 138, 184, 251, 396]  # Size [px]
 Y = [1800, 1600, 1300, 900, 680, 440, 220]  # Distance [mm]
 
 
@@ -27,7 +27,7 @@ def main():
         blob_size_to_distance,
         X,
         Y,
-        bounds=([0, 0], [1_000_000, 1_000_000])
+        bounds=([1, 1], [1_000_000, 1_000_000])
     )
 
     print(optimized_parameters)

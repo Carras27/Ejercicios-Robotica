@@ -1,8 +1,8 @@
-Exposure:271
-WB:1441
-lH:13
-hH:44
-lS:89
+Exposure:154
+WB:4029
+lH:30
+hH:103
+lS:139
 hS:255
-lV:174
+lV:0
 hV:255

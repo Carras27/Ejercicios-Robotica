@@ -33,13 +33,12 @@ def follow_line(should_close):
         if current_marker_index==6 :
             robot.stop()
         else:
-            if not middle :
-                robot.forward()
-            elif not right:
+            
+            if not right:
                 robot.right()
             elif not left:
                 robot.left()
-            else:
+            elif not middle:
                 robot.forward()
 
         should_close.wait(0.02)
